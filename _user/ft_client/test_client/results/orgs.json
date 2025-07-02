@@ -175,6 +175,14 @@
             }
           },
           "buy": {
+            "buy_additional_indicator": {
+              "type": "CategoricalParameter",
+              "choices": [
+                "NONE"
+              ],
+              "default": "NONE",
+              "optimize": true
+            },
             "buy_fast_dema": {
               "type": "CategoricalParameter",
               "choices": [
@@ -195,13 +203,6 @@
                 "0.786"
               ],
               "default": "0.618",
-              "optimize": true
-            },
-            "buy_rsi": {
-              "type": "IntParameter",
-              "low": 21,
-              "high": 51,
-              "default": 36,
               "optimize": true
             },
             "buy_slow_ema": {
@@ -250,12 +251,11 @@
               "default": 2,
               "optimize": true
             },
-            "buy_additional_indicator": {
-              "type": "CategoricalParameter",
-              "choices": [
-                "NONE"
-              ],
-              "default": "MACD, TTM",
+            "buy_rsi": {
+              "type": "IntParameter",
+              "low": 23,
+              "high": 53,
+              "default": 38,
               "optimize": true
             }
           },
