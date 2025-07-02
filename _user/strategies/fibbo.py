@@ -151,9 +151,9 @@ class fibbo(IStrategy):
     stoploss = -0.1
     minimal_roi = {
         "0": 0.298,
-        "115": 0.144,
-        "280": 0.055,
-        "507": 0
+        "8": 0.144,
+        "9": 0.055,
+        "34": 0
     }
 
     macd_profiles = {
@@ -246,9 +246,9 @@ class fibbo(IStrategy):
         if self.use_stop_protection.value:
             prot.append({
                 "method": "StoplossGuard",
-                "lookback_period_candles": 48,  # 24 hours * 4 quarters per hour (15min candles)
+                "lookback_period_candles": self.lookback_period_candles.value,
+                "stop_duration_candles": self.stop_duration_candles.value,
                 "trade_limit": self.trade_limit.value,
-                "stop_duration_candles": self.stop_duration.value,
                 "only_per_pair": False
             })
 
@@ -256,10 +256,10 @@ class fibbo(IStrategy):
         if self.use_max_drawdown_protection.value:
             prot.append({
                 "method": "MaxDrawdown",
-                "lookback_period_candles": 48,  # 24 hours * 4 quarters per hour (15min candles)
+                "lookback_period_candles": self.lookback_period_candles.value,
+                "stop_duration_candles": self.stop_duration_candles.value,
                 "trade_limit": self.max_drawdown_trade_limit.value,
                 "max_allowed_drawdown": 0.2,  # 20% drawdown
-                "stop_duration_candles": self.stop_duration.value,
                 "only_per_pair": False
             })
 
@@ -267,11 +267,11 @@ class fibbo(IStrategy):
             # Low profit pairs protection
             prot.append({
                 "method": "LowProfitPairs",
-                "lookback_period_candles": 48,
+                "lookback_period_candles": self.lookback_period_candles.value,
+                "stop_duration": self.stop_duration_candles.value,
                 "trade_limit": self.low_profit_trade_limit.value,
-                "stop_duration": self.stop_duration.value,
                 "required_profit": 0.02,
-                "only_per_pair": False,
+                "only_per_pair": False
             })
 
         return prot

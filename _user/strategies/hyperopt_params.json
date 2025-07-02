@@ -324,14 +324,6 @@
               }
             },
             "buy": {
-              "buy_additional_indicator": {
-                "type": "CategoricalParameter",
-                "choices": [
-                  "NONE"
-                ],
-                "default": "NONE",
-                "optimize": true
-              },
               "buy_fast_dema": {
                 "type": "CategoricalParameter",
                 "choices": [
@@ -352,6 +344,13 @@
                   "0.786"
                 ],
                 "default": "0.618",
+                "optimize": true
+              },
+              "buy_rsi": {
+                "type": "IntParameter",
+                "low": 21,
+                "high": 51,
+                "default": 36,
                 "optimize": true
               },
               "buy_slow_ema": {
@@ -400,11 +399,12 @@
                 "default": 2,
                 "optimize": true
               },
-              "buy_rsi": {
-                "type": "IntParameter",
-                "low": 21,
-                "high": 51,
-                "default": 36,
+              "buy_additional_indicator": {
+                "type": "CategoricalParameter",
+                "choices": [
+                  "NONE"
+                ],
+                "default": "MACD, TTM",
                 "optimize": true
               }
             },
@@ -458,6 +458,13 @@
                 "default": 2,
                 "optimize": true
               },
+              "lookback_period_candles": {
+                "type": "IntParameter",
+                "low": 0,
+                "high": 8,
+                "default": 4,
+                "optimize": true
+              },
               "low_profit_trade_limit": {
                 "type": "IntParameter",
                 "low": 0,
@@ -472,7 +479,7 @@
                 "default": 6,
                 "optimize": true
               },
-              "stop_duration": {
+              "stop_duration_candles": {
                 "type": "IntParameter",
                 "low": 0,
                 "high": 12,
