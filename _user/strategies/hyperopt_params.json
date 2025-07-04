@@ -354,6 +354,13 @@
                 "default": "0.618",
                 "optimize": true
               },
+              "buy_rsi": {
+                "type": "IntParameter",
+                "low": 0,
+                "high": 90,
+                "default": 45,
+                "optimize": true
+              },
               "buy_slow_ema": {
                 "type": "CategoricalParameter",
                 "choices": [
@@ -398,13 +405,6 @@
                 "low": 0,
                 "high": 4,
                 "default": 2,
-                "optimize": true
-              },
-              "buy_rsi": {
-                "type": "IntParameter",
-                "low": 0,
-                "high": 2,
-                "default": 1,
                 "optimize": true
               }
             },
@@ -451,20 +451,6 @@
               }
             },
             "protection": {
-              "cooldown_lookback": {
-                "type": "IntParameter",
-                "low": 0,
-                "high": 4,
-                "default": 2,
-                "optimize": true
-              },
-              "lookback_period_candles": {
-                "type": "IntParameter",
-                "low": 0,
-                "high": 8,
-                "default": 4,
-                "optimize": true
-              },
               "low_profit_trade_limit": {
                 "type": "IntParameter",
                 "low": 0,
@@ -484,6 +470,13 @@
                 "low": 0,
                 "high": 12,
                 "default": 6,
+                "optimize": true
+              },
+              "lookback_period_candles": {
+                "type": "IntParameter",
+                "low": 0,
+                "high": 8,
+                "default": 4,
                 "optimize": true
               },
               "trade_limit": {
@@ -506,6 +499,13 @@
               "use_stop_protection": {
                 "type": "BooleanParameter",
                 "default": true,
+                "optimize": true
+              },
+              "cooldown_lookback": {
+                "type": "IntParameter",
+                "low": 0,
+                "high": 4,
+                "default": 2,
                 "optimize": true
               }
             }
