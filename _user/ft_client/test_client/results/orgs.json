@@ -175,14 +175,6 @@
             }
           },
           "buy": {
-            "buy_additional_indicator": {
-              "type": "CategoricalParameter",
-              "choices": [
-                "NONE"
-              ],
-              "default": "NONE",
-              "optimize": true
-            },
             "buy_fast_dema": {
               "type": "CategoricalParameter",
               "choices": [
@@ -257,6 +249,14 @@
               "high": 4,
               "default": 2,
               "optimize": true
+            },
+            "buy_additional_indicator": {
+              "type": "CategoricalParameter",
+              "choices": [
+                "NONE"
+              ],
+              "default": "STOCHRSI, TTM",
+              "optimize": true
             }
           },
           "sell": {
@@ -302,6 +302,20 @@
             }
           },
           "protection": {
+            "cooldown_lookback": {
+              "type": "IntParameter",
+              "low": 0,
+              "high": 4,
+              "default": 2,
+              "optimize": true
+            },
+            "lookback_period_candles": {
+              "type": "IntParameter",
+              "low": 0,
+              "high": 8,
+              "default": 4,
+              "optimize": true
+            },
             "low_profit_trade_limit": {
               "type": "IntParameter",
               "low": 0,
@@ -321,13 +335,6 @@
               "low": 0,
               "high": 12,
               "default": 6,
-              "optimize": true
-            },
-            "lookback_period_candles": {
-              "type": "IntParameter",
-              "low": 0,
-              "high": 8,
-              "default": 4,
               "optimize": true
             },
             "trade_limit": {
@@ -350,13 +357,6 @@
             "use_stop_protection": {
               "type": "BooleanParameter",
               "default": true,
-              "optimize": true
-            },
-            "cooldown_lookback": {
-              "type": "IntParameter",
-              "low": 0,
-              "high": 4,
-              "default": 2,
               "optimize": true
             }
           }
