@@ -80,53 +80,6 @@
         "name": "maps",
         "spin": "2 blue_2",
         "span": {
-          "roi": {
-            "roi_t1": {
-              "type": "IntParameter",
-              "low": 1,
-              "high": 40,
-              "default": 34,
-              "optimize": false
-            },
-            "roi_p1": {
-              "type": "DecimalParameter",
-              "low": 0.001,
-              "high": 0.0,
-              "default": 0,
-              "decimals": 4,
-              "optimize": true
-            },
-            "roi_t2": {
-              "type": "IntParameter",
-              "low": 1,
-              "high": 40,
-              "default": 19,
-              "optimize": false
-            },
-            "roi_p2": {
-              "type": "DecimalParameter",
-              "low": 0.05,
-              "high": 0.061,
-              "default": 0.055,
-              "decimals": 3,
-              "optimize": true
-            },
-            "roi_t3": {
-              "type": "IntParameter",
-              "low": 1,
-              "high": 40,
-              "default": 8,
-              "optimize": false
-            },
-            "roi_p3": {
-              "type": "DecimalParameter",
-              "low": 0.13,
-              "high": 0.158,
-              "default": 0.144,
-              "decimals": 3,
-              "optimize": true
-            }
-          },
           "stoploss": {
             "atr_stoploss_multiplier": {
               "type": "DecimalParameter",
@@ -302,6 +255,20 @@
             }
           },
           "protection": {
+            "cooldown_lookback": {
+              "type": "IntParameter",
+              "low": 0,
+              "high": 4,
+              "default": 2,
+              "optimize": true
+            },
+            "lookback_period_candles": {
+              "type": "IntParameter",
+              "low": 0,
+              "high": 8,
+              "default": 4,
+              "optimize": true
+            },
             "low_profit_trade_limit": {
               "type": "IntParameter",
               "low": 0,
@@ -321,13 +288,6 @@
               "low": 0,
               "high": 12,
               "default": 6,
-              "optimize": true
-            },
-            "lookback_period_candles": {
-              "type": "IntParameter",
-              "low": 0,
-              "high": 8,
-              "default": 4,
               "optimize": true
             },
             "trade_limit": {
@@ -351,12 +311,52 @@
               "type": "BooleanParameter",
               "default": true,
               "optimize": true
-            },
-            "cooldown_lookback": {
+            }
+          },
+          "roi": {
+            "roi_t1": {
               "type": "IntParameter",
-              "low": 0,
-              "high": 4,
-              "default": 2,
+              "low": 1,
+              "high": 40,
+              "default": 559,
+              "optimize": false
+            },
+            "roi_p1": {
+              "type": "DecimalParameter",
+              "low": 0.001,
+              "high": 0.0,
+              "default": 0,
+              "decimals": 4,
+              "optimize": true
+            },
+            "roi_t2": {
+              "type": "IntParameter",
+              "low": 1,
+              "high": 40,
+              "default": 221,
+              "optimize": false
+            },
+            "roi_p2": {
+              "type": "DecimalParameter",
+              "low": 0.0432,
+              "high": 0.0528,
+              "default": 0.048,
+              "decimals": 4,
+              "optimize": true
+            },
+            "roi_t3": {
+              "type": "IntParameter",
+              "low": 1,
+              "high": 40,
+              "default": 73,
+              "optimize": false
+            },
+            "roi_p3": {
+              "type": "DecimalParameter",
+              "low": 0.109,
+              "high": 0.133,
+              "default": 0.121,
+              "decimals": 3,
               "optimize": true
             }
           }
