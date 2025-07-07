@@ -20,16 +20,16 @@
       "max_open_trades": 100
     },
     "buy": {
-      "buy_additional_indicator": "STOCHRSI",
-      "buy_fast_dema": "13",
-      "buy_fib_level": "0.382",
-      "buy_rsi": 16,
-      "buy_slow_ema": "89",
-      "buy_stoch_osc": 7,
-      "buy_swing_period": 86,
-      "period": 10,
-      "smoothD": 5,
-      "smoothK": 3
+      "buy_additional_indicator": "BB, STOCHRSI",
+      "buy_fast_dema": "21",
+      "buy_fib_level": "0.236",
+      "buy_rsi": 1,
+      "buy_slow_ema": "34",
+      "buy_stoch_osc": 26,
+      "buy_swing_period": 78,
+      "period": 16,
+      "smoothD": 4,
+      "smoothK": 0
     },
     "sell": {
       "sell_additional_indicator": "NONE",
@@ -51,5 +51,5 @@
     }
   },
   "ft_stratparam_v": 1,
-  "export_time": "2025-07-07 03:52:33.722314+00:00"
+  "export_time": "2025-07-07 14:16:48.972658+00:00"
 }
