@@ -98,11 +98,21 @@ hyperopt() {
 
     [[ "$GITHUB_JOB" == "lexering" ]] && epochs=$((epochs * 10))
     spaces=$(echo "$pipeline" | jq -r '.spaces | join(" ")')  # Space-separated
-    echo -e "\n$hr\nID: $id 👉 Running $loss\nSpaces: $spaces | Days: $days | Epochs: $epochs\n$hr"
+
+    # Disable protections if 'all' or 'protection' is in the spaces
+    if [[ "$spaces" =~ (^|[[:space:]])(all|protection)($|[[:space:]]) ]]; then
+        enable_protections=""
+        prot="disable"
+    else
+        enable_protections="--enable-protections"
+        prot="enable"
+    fi
+
+    echo -e "\n$hr\nID: $id 👉 Running $loss\nSpaces: $spaces | Days: $days | Epochs: $epochs | Protection: $prot\n$hr"
     freqtrade hyperopt --timerange ${start_date}-${end_date} --epochs ${epochs} -j 4 \
       --spaces ${spaces} --ignore-missing-spaces --hyperopt-loss ${loss} \
-      #--enable-protections --analyze-per-epoch  --random-state ${id} \
-      --fee=$FEE --logfile /dev/null > /dev/null 2>&1
+      ${enable_protections} --analyze-per-epoch --random-state ${id} \
+      --fee=$FEE --logfile /dev/null --print-json #> /dev/null 2>&1
     freqtrade hyperopt-list
 
     echo -e "\n$hr\nRERUN BACKTEST\n$hr"
@@ -240,8 +250,8 @@ else
     freqtrade backtesting --help
     cat $STRATEGY > /tmp/store.json
     #rm -rf user_data/backtest_results/*
-    #freqtrade backtesting --fee=$FEE --timerange="$TB" --enable-protections
-    freqtrade backtesting --fee=$FEE --timerange="$TB"
+    #freqtrade backtesting --fee=$FEE --timerange="$TB"
+    freqtrade backtesting --fee=$FEE --timerange="$TB" --enable-protections
 
     # Scoring breakdown:
     # Winrate: 25 pts
