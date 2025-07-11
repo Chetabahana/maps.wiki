@@ -14,10 +14,10 @@
       "id": 1,
       "description": "Optimize buy (use the last 30 days for robust results)",
       "days": 15,
-      "epochs": 100,
+      "epochs": 1000,
       "parallel_jobs": 4,
       "spaces": ["all"],
-      "hyperopt_loss": "DefaultHyperOptLoss"
+      "hyperopt_loss": "SharpeSortinoCombinedHyperOptLoss"
     },
     {
       "id": 2,
@@ -206,7 +206,7 @@
       "epochs": 11,
       "parallel_jobs": 4,
       "spaces": ["buy"],
-      "hyperopt_loss": "SharpeSortinoCombinedHyperOptLoss"
+      "hyperopt_loss": "DefaultHyperOptLoss"
     },
     {
       "id": 23,

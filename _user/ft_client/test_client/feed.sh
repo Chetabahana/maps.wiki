@@ -44,6 +44,9 @@ export PATH="venv/bin:$PATH"
 
 hyperopt() {
 
+  # Extract clean list of hyperoptloss classes
+  hyperopts=$(printf '%s\n' "$(freqtrade list-hyperoptloss --one-column)" | jq -R . | jq -s .)
+  
   # Load JSON and filter by given ID
   jq -c --argjson ids "[$(echo "$*" | sed 's/ /,/g')]" '.pipelines[] | select(.id as $id | $ids | index($id))' $HYPERFILE | while read -r pipeline; do
     end_date=$(date +"%Y%m%d")
@@ -74,29 +77,27 @@ hyperopt() {
         -H "Authorization: token $GH_TOKEN" \
         -H "Accept: application/vnd.github.v3+json" \
         -d "$(jq -n \
-          --arg ref "$DEFAULT_BRANCH" \
-          --argjson params "$params" \
+          --argjson hyperopts "$hyperopts" \
           --arg runId "$GITHUB_RUN_ID" \
+          --arg ref "$DEFAULT_BRANCH" \
           --arg score "$SCORE" \
           --arg epochs "$epochs" \
           --arg space "$space" \
-          --arg loss "$loss" \
           '{ref: $ref, inputs: {
            matrix_json: (
              {
-               loss: $loss,
                space: $space,
                score: $score,
                run_id: $runId,
                epochs: $epochs,
-               params: $params
+               hyperopts: $hyperopts
              } | @json
            )
          }}')" \
        "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/matrix.yml/dispatches"
     done
 
-    [[ "$GITHUB_JOB" == "lexering" ]] && epochs=$((epochs * 10))
+    [[ "$GITHUB_JOB" == "lexering" ]] && epochs=$((epochs * 5))
     spaces=$(echo "$pipeline" | jq -r '.spaces | join(" ")')  # Space-separated
 
     # Disable protections if 'all' or 'protection' is in the spaces
@@ -108,11 +109,11 @@ hyperopt() {
         prot="enable"
     fi
 
-    echo -e "\n$hr\nID: $id 👉 Running $loss\nSpaces: $spaces | Days: $days | Epochs: $epochs | Protection: $prot\n$hr"
-    freqtrade hyperopt --timerange ${start_date}-${end_date} --epochs ${epochs} -j 4 \
-      --spaces ${spaces} --ignore-missing-spaces --hyperopt-loss ${loss} \
+    echo -e "\n$hr\nID: $id 👉 Running ${HYPEROPT:-$loss}\nSpaces: $spaces | Days: $days | Epochs: $epochs | Protection: $prot\n$hr"
+    freqtrade hyperopt --timerange ${start_date}-${end_date} --hyperopt-loss ${HYPEROPT:-$loss} -j 4 \
+      --spaces ${spaces} --ignore-missing-spaces --epochs ${epochs} --fee=$FEE \
       ${enable_protections} --analyze-per-epoch --random-state ${id} \
-      --fee=$FEE --logfile /dev/null --print-json #> /dev/null 2>&1
+      --logfile /dev/null > /dev/null 2>&1 #--print-json
     freqtrade hyperopt-list
 
     echo -e "\n$hr\nRERUN BACKTEST\n$hr"
@@ -133,7 +134,7 @@ hyperopt() {
         -H "X-GitHub-Api-Version: 2022-11-28" \
         -d "$(jq -n '{name:"PARAMS_JSON", value:$value}' --arg value "$(cat "$STRATEGY")")" \
          https://api.github.com/repos/$( [[ "$GITHUB_JOB" == "lexering" ]] && echo "$TARGET_REPOSITORY" || echo "$GITHUB_REPOSITORY" )/actions/variables/PARAMS_JSON
-      gh variable set SCORE --body "${NEW_SCORE}" && gh variable set JOB --body "${GITHUB_JOB}"
+      gh variable set HYPEROPT --body "${HYPEROPT:-$loss}" && gh variable set SCORE --body "${NEW_SCORE}" && gh variable set JOB --body "${GITHUB_JOB}"
     elif (( $(echo "$NEW_SCORE < $OLD_SCORE" | bc -l) )); then
       if [[ "$GITHUB_JOB" == "lexering" ]] && [[ "$(gh variable get JOB)" != "lexering" ]]; then 
         gh workflow run "main.yml"
@@ -143,6 +144,7 @@ hyperopt() {
 }
 
 calculate_score() {
+
   sleep 5
   local dir="user_data/backtest_results"
   local latest_zip=$(ls -t "$dir/backtest-result-"*.zip 2>/dev/null | head -n 1)
@@ -179,19 +181,35 @@ calculate_score() {
     return 1
   fi
 
-  # Cap values
-  profit_mean_pct=$(echo "$profit_mean_pct > 0.25" | bc -l) && [[ "$profit_mean_pct" -eq 1 ]] && profit_mean_pct=0.25
+  # 🧱 Zero-trade guard
+  if (( $(echo "$trades == 0" | bc -l) )); then
+    echo "SCORE: 0.00"
+    SCORE=0.00
+    return
+  fi
+
+  # Cap mean profit at 0.25 to prevent distortion
+  if (( $(echo "$profit_mean_pct > 0.25" | bc -l) )); then
+    profit_mean_pct=0.25
+  fi
+
+  # Winrate score: max 25
   local winrate_score=$(echo "$winrate * 25" | bc -l)
+
+  # Mean profit per trade score: max 25
   local profit_per_trade_score=$(echo "$profit_mean_pct * 100" | bc -l)
   if (( $(echo "$profit_per_trade_score > 25" | bc -l) )); then
     profit_per_trade_score=25
   fi
+
+  # Total profit score: scaled
   local profit_total_score=$(echo "$profit_total_pct / 2" | bc -l)
 
-  # Prevent division by zero
+  # Max drawdown score — inversely scaled (lower drawdown = better)
   local drawdown_ratio_score
   if (( $(echo "$max_drawdown_account == 0" | bc -l) )); then
-    drawdown_ratio_score=20
+    # Instead of full score, give partial reward only
+    drawdown_ratio_score=5
   else
     drawdown_ratio_score=$(echo "$profit_total_pct / ($max_drawdown_account * 100)" | bc -l)
     if (( $(echo "$drawdown_ratio_score > 20" | bc -l) )); then
@@ -199,6 +217,7 @@ calculate_score() {
     fi
   fi
 
+  # Trade count score: only reward high activity
   local trade_count_score=0
   if (( $(echo "$trades > 2000" | bc -l) )); then
     trade_count_score=5
@@ -275,7 +294,7 @@ else
   echo -e "\n$hr\nRUN HYPEROPT\n$hr"
   #Ref: https://www.freqtrade.io/en/stable/hyperopt
   freqtrade hyperopt --help
-  freqtrade list-hyperoptloss && hyperopt $ID
+  hyperopt $ID
 
   #echo -e "\n$hr\nANALYSIS\n$hr"
   #freqtrade backtesting-analysis --help
