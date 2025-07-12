@@ -1,55 +1,55 @@
 {
   "strategy_name": "fibbo",
   "params": {
-    "roi": {
-      "0": 0.079,
-      "8": 0.031,
-      "19": 0.007,
-      "42": 0
-    },
-    "stoploss": {
-      "stoploss": -0.187
-    },
     "trailing": {
       "trailing_stop": true,
-      "trailing_stop_positive": 0.147,
-      "trailing_stop_positive_offset": 0.213,
+      "trailing_stop_positive": 0.272,
+      "trailing_stop_positive_offset": 0.329,
       "trailing_only_offset_is_reached": true
     },
     "max_open_trades": {
-      "max_open_trades": 7
+      "max_open_trades": Infinity
     },
     "buy": {
-      "buy_additional_indicator": "STOCHRSI, TTM",
-      "buy_fast_dema": "13",
+      "buy_additional_indicator": "MACD, STOCHRSI",
+      "buy_fast_dema": "21",
       "buy_fib_level": "0.236",
-      "buy_rsi": 84,
-      "buy_slow_ema": "89",
-      "buy_stoch_osc": 13,
-      "buy_swing_period": 22,
-      "period": 21,
-      "smoothD": 4,
-      "smoothK": 16
+      "buy_rsi": 12,
+      "buy_slow_ema": "34",
+      "buy_stoch_osc": 18,
+      "buy_swing_period": 16,
+      "period": 9,
+      "smoothD": 5,
+      "smoothK": 19
     },
     "sell": {
-      "sell_additional_indicator": "STOCHRSI, TTM",
-      "sell_fib_level": "0.236",
-      "sell_rsi": 234,
-      "sell_rsi_threshold": 202,
-      "sell_stoch_osc": 24
+      "sell_additional_indicator": "FIBBO, STOCHRSI",
+      "sell_fib_level": "0.786",
+      "sell_rsi": 169,
+      "sell_rsi_threshold": 243,
+      "sell_stoch_osc": 34
     },
     "protection": {
       "cooldown_lookback": 0,
-      "lookback_period_candles": 90,
+      "lookback_period_candles": 176,
       "low_profit_trade_limit": 0,
-      "max_drawdown_trade_limit": 21,
-      "stop_duration_candles": 166,
-      "trade_limit": 8,
+      "max_drawdown_trade_limit": 29,
+      "stop_duration_candles": 66,
+      "trade_limit": 7,
       "use_low_profit": false,
       "use_max_drawdown_protection": false,
-      "use_stop_protection": false
+      "use_stop_protection": true
+    },
+    "roi": {
+      "0": 0.089,
+      "2": 0.028,
+      "4": 0.004,
+      "6": 0
+    },
+    "stoploss": {
+      "stoploss": -0.115
     }
   },
   "ft_stratparam_v": 1,
-  "export_time": "2025-07-12 00:15:54.887151+00:00"
+  "export_time": "2025-07-12 02:13:26.364844+00:00"
 }
