@@ -123,7 +123,6 @@ hyperopt() {
   
     calculate_score
     NEW_SCORE=$SCORE
-    echo "NEW SCORE: $NEW_SCORE"
     OLD_SCORE=$(gh variable get SCORE)
 
     if (( $(echo "$NEW_SCORE > $OLD_SCORE" | bc -l) )); then
@@ -141,6 +140,7 @@ hyperopt() {
       fi
     fi
   done
+
 }
 
 calculate_score() {
@@ -179,39 +179,32 @@ calculate_score() {
   local sharpe=$(echo "$json_data" | jq -r '.sharpe')
   local sortino=$(echo "$json_data" | jq -r '.sortino')
 
-  # Basic guard
   if [[ -z "$winrate" || -z "$profit_mean_pct" || -z "$profit_total_pct" || -z "$max_drawdown_account" || -z "$trades" ]]; then
     echo "Missing one or more required values."
     return 1
   fi
 
-  # 🚫 Guard: No trades or no profit
   if (( $(echo "$trades == 0" | bc -l) || $(echo "$profit_total_pct == 0" | bc -l) )); then
-    echo "SCORE: 0.00"
     SCORE=0.00
     return
   fi
 
-  # ⚙️ CAPS
   [[ $(echo "$profit_mean_pct > 0.25" | bc -l) -eq 1 ]] && profit_mean_pct=0.25
   [[ $(echo "$cagr > 1.0" | bc -l) -eq 1 ]] && cagr=1.0
   [[ $(echo "$expectancy > 1.0" | bc -l) -eq 1 ]] && expectancy=1.0
   [[ $(echo "$profit_total_pct > 200" | bc -l) -eq 1 ]] && profit_total_pct=200
 
-  # ❗ Clamp negative metrics to 0
   [[ $(echo "$profit_mean_pct < 0" | bc -l) -eq 1 ]] && profit_mean_pct=0
   [[ $(echo "$profit_total_pct < 0" | bc -l) -eq 1 ]] && profit_total_pct=0
   [[ $(echo "$cagr < 0" | bc -l) -eq 1 ]] && cagr=0
   [[ $(echo "$expectancy < 0" | bc -l) -eq 1 ]] && expectancy=0
 
-  # 🎯 MAIN SCORE COMPONENTS
   local winrate_score=$(echo "$winrate * 25" | bc -l)
   local profit_mean_score=$(echo "$profit_mean_pct * 100" | bc -l)
-  local profit_total_score=$(echo "$profit_total_pct * 0.1" | bc -l)  # scaled to max ~20
+  local profit_total_score=$(echo "$profit_total_pct * 0.1" | bc -l)
   local cagr_score=$(echo "$cagr * 10" | bc -l)
   local expectancy_score=$(echo "$expectancy * 5" | bc -l)
 
-  # 📉 DRAWNDOWN PENALTY (less is better)
   local drawdown_score
   if (( $(echo "$max_drawdown_account == 0" | bc -l) )); then
     drawdown_score=10
@@ -225,13 +218,11 @@ calculate_score() {
     drawdown_score=0
   fi
 
-  # 📊 TRADE COUNT BONUS
   local trade_score=0
   if (( $(echo "$trades > 2000" | bc -l) )); then
     trade_score=5
   fi
 
-  # 💎 SHARPE & SORTINO BONUS
   local bonus=0
   if (( $(echo "$sharpe > 1.0" | bc -l) )); then
     bonus=$(echo "$bonus + 2" | bc)
@@ -240,9 +231,41 @@ calculate_score() {
     bonus=$(echo "$bonus + 2" | bc)
   fi
 
-  # 🧮 FINAL SCORE
+  # ❗ Negative Sortino Penalty
+  if (( $(echo "$sortino < 0" | bc -l) )); then
+    bonus=$(echo "$bonus - 3" | bc)
+  fi
+
   SCORE=$(echo "$winrate_score + $profit_mean_score + $profit_total_score + $cagr_score + $expectancy_score + $drawdown_score + $trade_score + $bonus" | bc -l)
   SCORE=$(printf "%.2f" "$SCORE")
+
+  echo ""
+  echo "📈 Strategy Summary for 'fibbo'"
+  echo "---------------------------------"
+  echo "🧮 SCORE: $SCORE"
+  echo "💰 Total Profit: $profit_total_pct%"
+  echo "📊 Winrate: $winrate"
+  echo "🔁 Trades: $trades"
+  echo "📉 Max Drawdown: $max_drawdown_account%"
+  echo "📈 CAGR: $cagr"
+  echo "📦 Expectancy: $expectancy"
+  echo "📌 Sharpe: $sharpe"
+  echo "📌 Sortino: $sortino"
+
+  echo ""
+  echo "🔍 Behavior Profile:"
+  if (( $(echo "$profit_total_pct > 100" | bc -l) && $(echo "$trades > 1000" | bc -l) )); then
+    echo "✅ High-profit and active trading strategy"
+  elif (( $(echo "$profit_total_pct > 100" | bc -l) )); then
+    echo "⚖️ High-profit but with fewer trades – consider increasing volume"
+  elif (( $(echo "$profit_total_pct < 20" | bc -l) && $(echo "$trades > 1000" | bc -l) )); then
+    echo "⚠️ Active trading but low profitability – review signal precision"
+  elif (( $(echo "$max_drawdown_account > 20" | bc -l) )); then
+    echo "🛑 Risky strategy with high drawdown – requires protection tuning"
+  else
+    echo "📌 Balanced strategy – decent trade-off between risk and return"
+  fi
+
 }
 
 if [[ "$1" == "listing" ]]; then
@@ -300,7 +323,6 @@ else
   fi
   
   OLD_SCORE=$SCORE
-  echo "SCORE: $OLD_SCORE"
   if [[ "$OLD_SCORE" != "100" ]]; then
     gh variable set SCORE --body "${SCORE}"
   else
