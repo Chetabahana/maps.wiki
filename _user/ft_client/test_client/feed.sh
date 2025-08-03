@@ -16,17 +16,17 @@ HYPERFILE=user_data/config_examples/config_hyperopt.example.json
 HYPERPY=venv/lib/python3.11/site-packages/freqtrade/optimize/hyperopt_tools.py
 
 # Define the backtesting duration (in days)
-BACKTESTING_DURATION=2  # Adjust as per your strategy
+BACKTESTING_DURATION=1  # In months. Adjust as per your strategy
 
 # Today's date in the required format (YYYYMMDD)
 TODAY=$(date -u +%Y%m%d)
 YESTERDAY=$(date -u -d "yesterday" +%Y%m%d)
 
 # 30 days ago in the required format
-EARLIEST_DATE=$(date -u -d "13 days ago" +%Y%m%d)
+EARLIEST_DATE=$(date -u -d "3 months ago" +%Y%m%d)
 
 # Backtesting start date in the required format (earliest_date + sliding window)
-BACKTESTING_START=$(date -u -d "$EARLIEST_DATE + $BACKTESTING_DURATION days" +%Y%m%d)
+BACKTESTING_START=$(date -u -d "$EARLIEST_DATE + $BACKTESTING_DURATION months" +%Y%m%d)
 
 # Time range for downloading data
 TD="$EARLIEST_DATE-$TODAY"
@@ -59,20 +59,6 @@ hyperopt() {
 
     # dispatch only for main workflow 
     if [[ "$GITHUB_JOB" == "lexering" ]]; then
-      spaces=$(echo "$pipeline" | jq -r '.spaces[]')  # One space per line
-    fi
-
-    # empty spaces if unset
-    for space in ${spaces:-}; do
-      # Extract params as raw JSON
-      #params=$(jq -c --arg key "$space" '.span[$key]' "$HYPEROPT_PARAM")
-      params=$(jq -r --arg key "$space" '.. | objects | select(has("span")) | .span[$key] | keys' "$HYPEROPT_PARAM")
-  
-      if [[ "$params" == "null" ]]; then
-        echo "Warning: No params found for space '$space'"
-        continue
-      fi
-
       curl -s -X POST \
         -H "Authorization: token $GH_TOKEN" \
         -H "Accept: application/vnd.github.v3+json" \
@@ -82,11 +68,9 @@ hyperopt() {
           --arg ref "$DEFAULT_BRANCH" \
           --arg score "$SCORE" \
           --arg epochs "$epochs" \
-          --arg space "$space" \
           '{ref: $ref, inputs: {
            matrix_json: (
              {
-               space: $space,
                score: $score,
                run_id: $runId,
                epochs: $epochs,
@@ -95,12 +79,12 @@ hyperopt() {
            )
          }}')" \
        "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/matrix.yml/dispatches"
-    done
-
-    [[ "$GITHUB_JOB" == "lexering" ]] && epochs=$((epochs * 3))
-    spaces=$(echo "$pipeline" | jq -r '.spaces | join(" ")')  # Space-separated
+      gh variable list | grep -q "HYPEROPT" && HYPEROPT=$(gh variable get HYPEROPT)
+      epochs=$((epochs * 2))
+    fi
 
     # Disable protections if 'all' or 'protection' is in the spaces
+    spaces=$(echo "$pipeline" | jq -r '.spaces | join(" ")')  # Space-separated
     if [[ "$spaces" =~ (^|[[:space:]])(all|protection)($|[[:space:]]) ]]; then
         enable_protections=""
         prot="disable"
@@ -109,7 +93,7 @@ hyperopt() {
         prot="enable"
     fi
 
-    echo -e "\n$hr\nID: $id 👉 Running ${HYPEROPT:-$loss}\nSpaces: $spaces | Days: $days | Epochs: $epochs | Protection: $prot\n$hr"
+    echo -e "\n$hr\nID: $id 👉 Running ${HYPEROPT:-$loss} | Days: $days\nSpaces: $spaces | Epochs: $epochs | Protection: $prot\n$hr"
     freqtrade hyperopt --timerange ${start_date}-${end_date} --hyperopt-loss ${HYPEROPT:-$loss} -j 4 \
       --spaces ${spaces} --ignore-missing-spaces --epochs ${epochs} --fee=$FEE \
       ${enable_protections} --analyze-per-epoch --random-state ${id} \
@@ -160,9 +144,9 @@ calculate_score() {
     return 1
   fi
 
-  local json_data=$(jq ".strategy_comparison[] | select(.key==\"fibbo\")" "$json_file")
+  local json_data=$(jq ".strategy_comparison[] | select(.key==\"Fibbo\")" "$json_file")
   if [[ -z "$json_data" ]]; then
-    echo "No data found for key: fibbo"
+    echo "No data found for key: Fibbo"
     return 1
   else
     echo "$json_data" | jq .
@@ -230,17 +214,27 @@ calculate_score() {
   if (( $(echo "$sortino > 1.0" | bc -l) )); then
     bonus=$(echo "$bonus + 2" | bc)
   fi
-
-  # ❗ Negative Sortino Penalty
   if (( $(echo "$sortino < 0" | bc -l) )); then
     bonus=$(echo "$bonus - 3" | bc)
   fi
 
   SCORE=$(echo "$winrate_score + $profit_mean_score + $profit_total_score + $cagr_score + $expectancy_score + $drawdown_score + $trade_score + $bonus" | bc -l)
+
+  # 🔻 Apply penalties for low trade count
+  if (( $(echo "$trades < 3" | bc -l) )); then
+    SCORE=0
+  elif (( $(echo "$trades < 10" | bc -l) )); then
+    SCORE=$(echo "$SCORE * 0.25" | bc -l)
+  elif (( $(echo "$trades < 20" | bc -l) )); then
+    SCORE=$(echo "$SCORE * 0.5" | bc -l)
+  elif (( $(echo "$trades < 30" | bc -l) )); then
+    SCORE=$(echo "$SCORE * 0.75" | bc -l)
+  fi
+
   SCORE=$(printf "%.2f" "$SCORE")
 
   echo ""
-  echo "📈 Strategy Summary for 'fibbo'"
+  echo "📈 Strategy Summary for 'Fibbo'"
   echo "---------------------------------"
   echo "🧮 SCORE: $SCORE"
   echo "💰 Total Profit: $profit_total_pct%"
@@ -274,6 +268,10 @@ if [[ "$1" == "listing" ]]; then
   freqtrade list-exchanges --help
   freqtrade list-exchanges
 
+  echo -e "\n$hr\nLIST MARKETS\n$hr"
+  freqtrade list-markets --help
+  freqtrade list-markets
+
   #freqtrade show-trades
   #freqtrade convert-db 
   #freqtrade install-ui
@@ -286,8 +284,10 @@ if [[ "$1" == "listing" ]]; then
 else
 #elif [[ "${RERUN_RUNNER}" != "true" ]]; then
 
-  echo -e "\n$hr\nTEST CCXT\n$hr"
-  python user_data/ft_client/test_client/test_client.py
+  if [[ "$GITHUB_JOB" == "lexering" ]]; then
+    echo -e "\n$hr\nTEST CCXT\n$hr"
+    python user_data/ft_client/test_client/test_client.py
+  fi
 
   echo -e "\n$hr\nSTRATEGIES\n$hr"
   freqtrade list-strategies --help
@@ -323,11 +323,12 @@ else
   fi
   
   OLD_SCORE=$SCORE
-  if [[ "$OLD_SCORE" != "100" ]]; then
-    gh variable set SCORE --body "${SCORE}"
-  else
-    [[ "$GITHUB_JOB" == "lexering" ]] && gh workflow run "main.yml"
-    exit 1
+  if [[ "$GITHUB_JOB" == "lexering" ]]; then
+    if [[ "$OLD_SCORE" == "100" ]]; then
+      gh workflow run "main.yml"
+    else
+      gh variable set SCORE --body "${SCORE}"
+    fi
   fi
 
   echo -e "\n$hr\nRUN HYPEROPT\n$hr"

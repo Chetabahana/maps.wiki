@@ -1,19 +1,13 @@
 #!/bin/bash
 
 # Define the function to send a Telegram message
-LOG_FILE="/home/runner/data_dry/logs/freqtrade.log"
-rm -rf $LOG_FILE.* /home/runner/data_live/logs/freqtrade.log.*
+LOG_FILE="/home/runner/data_live/logs/freqtrade.log"
+rm -rf $LOG_FILE.* /home/runner/data_dry/logs/freqtrade.log.*
 
 send_telegram_message() {
     local message="$1"
-    local bot_token="$WARNING_BOT_TOKEN"
-    local chat_id="$TELEGRAM_CHAT_ID"
-
-    # Ensure required environment variables are set
-    if [[ -z "$bot_token" || -z "$chat_id" ]]; then
-        echo "Error: WARNING_BOT_TOKEN or TELEGRAM_CHAT_ID environment variables are not set."
-        exit 1
-    fi
+    local chat_id="TELEGRAM_CHAT_ID"
+    local bot_token="WARNING_BOT_TOKEN"
 
     # Send the message via Telegram API
     curl -s -X POST "https://api.telegram.org/bot$bot_token/sendMessage" \
@@ -28,7 +22,7 @@ if [[ ! -f "$LOG_FILE" ]]; then
 fi
 
 # Monitor the entire log file and then continue monitoring new lines
-cat "$LOG_FILE" | grep --line-buffered -iE "WARNING|ERROR" | while read -r line; do
+cat "$LOG_FILE" | grep --line-buffered -iE "WARNING|ERROR|✅|⏳|📦|🔁|🔄|📎|🧾|🛠️|🔧|💤|⚠️|⛔|❌" | while read -r line; do
     send_telegram_message "$line"
 done
 
@@ -36,7 +30,7 @@ done
 service earlyoom status > /dev/null 2>&1 || service earlyoom start
 
 # Run the log monitoring command in the background
-tail -f "$LOG_FILE" | grep --line-buffered -iE "WARNING|ERROR" | while read -r line; do
+tail -f "$LOG_FILE" | grep --line-buffered -iE "WARNING|ERROR|✅|⏳|📦|🔁|🔄|📎|🧾|🛠️|🔧|💤|⚠️|⛔|❌" | while read -r line; do
     send_telegram_message "$line"
 done
 

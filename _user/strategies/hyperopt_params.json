@@ -176,7 +176,7 @@
       "following": 0,
       "html_url": "https://github.com/Chetabahana",
       "created_at": "2018-02-13T10:37:18Z",
-      "updated_at": "2025-06-15T11:38:33Z",
+      "updated_at": "2025-07-15T11:44:36Z",
       "archived_at": null,
       "type": "Organization",
       "total_private_repos": 0,
@@ -196,8 +196,6 @@
       "members_can_fork_private_repositories": false,
       "web_commit_signoff_required": false,
       "deploy_keys_enabled_for_repositories": false,
-      "members_can_create_public_pages": true,
-      "members_can_create_private_pages": true,
       "members_can_delete_repositories": true,
       "members_can_change_repo_visibility": true,
       "members_can_invite_outside_collaborators": true,
@@ -207,6 +205,8 @@
       "members_can_create_teams": true,
       "members_can_view_dependency_insights": true,
       "default_repository_branch": "Chetabahana",
+      "members_can_create_public_pages": true,
+      "members_can_create_private_pages": true,
       "plan": {
         "name": "free",
         "space": 976562499,
@@ -237,17 +237,17 @@
               },
               "trailing_stop_positive": {
                 "type": "DecimalParameter",
-                "low": 0.132,
-                "high": 0.162,
-                "default": 0.147,
+                "low": 0.296,
+                "high": 0.362,
+                "default": 0.329,
                 "decimals": 3,
                 "optimize": true
               },
               "trailing_stop_positive_offset": {
                 "type": "DecimalParameter",
-                "low": 0.192,
-                "high": 0.234,
-                "default": 0.213,
+                "low": 0.385,
+                "high": 0.471,
+                "default": 0.428,
                 "decimals": 3,
                 "optimize": true
               },
@@ -261,8 +261,8 @@
               "max_open_trades": {
                 "type": "IntParameter",
                 "low": 0,
-                "high": 14,
-                "default": 7,
+                "high": 16,
+                "default": 8,
                 "optimize": true
               }
             },
@@ -272,7 +272,7 @@
                 "choices": [
                   "NONE"
                 ],
-                "default": "TTM",
+                "default": "BB, STOCHRSI",
                 "optimize": true
               },
               "buy_fast_dema": {
@@ -283,7 +283,7 @@
                   "13",
                   "21"
                 ],
-                "default": "13",
+                "default": "21",
                 "optimize": true
               },
               "buy_fib_level": {
@@ -294,14 +294,14 @@
                   "0.618",
                   "0.786"
                 ],
-                "default": "0.236",
+                "default": "0.382",
                 "optimize": true
               },
               "buy_rsi": {
                 "type": "IntParameter",
-                "low": 18,
-                "high": 118,
-                "default": 68,
+                "low": 69,
+                "high": 169,
+                "default": 119,
                 "optimize": true
               },
               "buy_slow_ema": {
@@ -318,29 +318,29 @@
               "buy_stoch_osc": {
                 "type": "IntParameter",
                 "low": 0,
-                "high": 26,
-                "default": 13,
+                "high": 98,
+                "default": 49,
                 "optimize": true
               },
               "buy_swing_period": {
                 "type": "IntParameter",
                 "low": 0,
-                "high": 74,
-                "default": 37,
+                "high": 4,
+                "default": 2,
                 "optimize": true
               },
               "period": {
                 "type": "IntParameter",
                 "low": 0,
-                "high": 0,
-                "default": 0,
+                "high": 8,
+                "default": 4,
                 "optimize": true
               },
               "smoothD": {
                 "type": "IntParameter",
                 "low": 0,
-                "high": 4,
-                "default": 2,
+                "high": 8,
+                "default": 4,
                 "optimize": true
               },
               "smoothK": {
@@ -368,72 +368,72 @@
                   "0.618",
                   "0.786"
                 ],
-                "default": "0.786",
+                "default": "0.382",
                 "optimize": true
               },
               "sell_rsi": {
                 "type": "IntParameter",
-                "low": 63,
-                "high": 163,
-                "default": 113,
+                "low": 286,
+                "high": 386,
+                "default": 336,
                 "optimize": true
               },
               "sell_rsi_threshold": {
                 "type": "IntParameter",
-                "low": 102,
-                "high": 202,
-                "default": 152,
+                "low": 0,
+                "high": 6,
+                "default": 3,
                 "optimize": true
               },
               "sell_stoch_osc": {
                 "type": "IntParameter",
                 "low": 0,
-                "high": 34,
-                "default": 17,
+                "high": 100,
+                "default": 0,
                 "optimize": true
               }
             },
             "protection": {
               "cooldown_lookback": {
                 "type": "IntParameter",
-                "low": 0,
-                "high": 0,
-                "default": 0,
+                "low": 44,
+                "high": 144,
+                "default": 94,
                 "optimize": true
               },
               "lookback_period_candles": {
                 "type": "IntParameter",
-                "low": 40,
-                "high": 140,
-                "default": 90,
+                "low": 0,
+                "high": 2,
+                "default": 1,
                 "optimize": true
               },
               "low_profit_trade_limit": {
                 "type": "IntParameter",
                 "low": 0,
-                "high": 0,
-                "default": 0,
+                "high": 62,
+                "default": 31,
                 "optimize": true
               },
               "max_drawdown_trade_limit": {
                 "type": "IntParameter",
                 "low": 0,
-                "high": 42,
-                "default": 21,
+                "high": 36,
+                "default": 18,
                 "optimize": true
               },
               "stop_duration_candles": {
                 "type": "IntParameter",
-                "low": 116,
-                "high": 216,
-                "default": 166,
+                "low": 0,
+                "high": 12,
+                "default": 6,
                 "optimize": true
               },
               "trade_limit": {
                 "type": "IntParameter",
                 "low": 0,
-                "high": 16,
-                "default": 8,
+                "high": 2,
+                "default": 1,
                 "optimize": true
               },
               "use_low_profit": {
@@ -443,12 +443,12 @@
               },
               "use_max_drawdown_protection": {
                 "type": "BooleanParameter",
-                "default": false,
+                "default": true,
                 "optimize": true
               },
               "use_stop_protection": {
                 "type": "BooleanParameter",
-                "default": false,
+                "default": true,
                 "optimize": true
               }
             },
@@ -457,7 +457,7 @@
                 "type": "IntParameter",
                 "low": 0,
                 "high": 600,
-                "default": 30,
+                "default": 630,
                 "optimize": false
               },
               "roi_p1": {
@@ -472,14 +472,14 @@
                 "type": "IntParameter",
                 "low": 0,
                 "high": 600,
-                "default": 13,
+                "default": 270,
                 "optimize": false
               },
               "roi_p2": {
                 "type": "DecimalParameter",
-                "low": 0.0036,
-                "high": 0.0044,
-                "default": 0.004,
+                "low": 0.018,
+                "high": 0.022,
+                "default": 0.02,
                 "decimals": 4,
                 "optimize": true
               },
@@ -487,15 +487,15 @@
                 "type": "IntParameter",
                 "low": 0,
                 "high": 600,
-                "default": 5,
+                "default": 92,
                 "optimize": false
               },
               "roi_p3": {
                 "type": "DecimalParameter",
-                "low": 0.0081,
-                "high": 0.0099,
-                "default": 0.009,
-                "decimals": 4,
+                "low": 0.048,
+                "high": 0.058,
+                "default": 0.053,
+                "decimals": 3,
                 "optimize": true
               }
             },
@@ -607,8 +607,6 @@
       "members_can_fork_private_repositories": false,
       "web_commit_signoff_required": false,
       "deploy_keys_enabled_for_repositories": false,
-      "members_can_create_public_pages": true,
-      "members_can_create_private_pages": true,
       "members_can_delete_repositories": true,
       "members_can_change_repo_visibility": true,
       "members_can_invite_outside_collaborators": true,
@@ -618,6 +616,8 @@
       "members_can_create_teams": true,
       "members_can_view_dependency_insights": true,
       "default_repository_branch": "eQ19",
+      "members_can_create_public_pages": true,
+      "members_can_create_private_pages": true,
       "plan": {
         "name": "free",
         "space": 976562499,
@@ -736,8 +736,6 @@
       "members_can_fork_private_repositories": false,
       "web_commit_signoff_required": false,
       "deploy_keys_enabled_for_repositories": false,
-      "members_can_create_public_pages": true,
-      "members_can_create_private_pages": true,
       "members_can_delete_repositories": true,
       "members_can_change_repo_visibility": true,
       "members_can_invite_outside_collaborators": true,
@@ -747,6 +745,8 @@
       "members_can_create_teams": true,
       "members_can_view_dependency_insights": true,
       "default_repository_branch": "main",
+      "members_can_create_public_pages": true,
+      "members_can_create_private_pages": true,
       "plan": {
         "name": "free",
         "space": 976562499,
@@ -865,8 +865,6 @@
       "members_can_fork_private_repositories": false,
       "web_commit_signoff_required": false,
       "deploy_keys_enabled_for_repositories": false,
-      "members_can_create_public_pages": true,
-      "members_can_create_private_pages": true,
       "members_can_delete_repositories": true,
       "members_can_change_repo_visibility": true,
       "members_can_invite_outside_collaborators": true,
@@ -876,6 +874,8 @@
       "members_can_create_teams": true,
       "members_can_view_dependency_insights": true,
       "default_repository_branch": "main",
+      "members_can_create_public_pages": true,
+      "members_can_create_private_pages": true,
       "plan": {
         "name": "free",
         "space": 976562499,
@@ -994,8 +994,6 @@
       "members_can_fork_private_repositories": false,
       "web_commit_signoff_required": false,
       "deploy_keys_enabled_for_repositories": false,
-      "members_can_create_public_pages": true,
-      "members_can_create_private_pages": true,
       "members_can_delete_repositories": true,
       "members_can_change_repo_visibility": true,
       "members_can_invite_outside_collaborators": true,
@@ -1005,6 +1003,8 @@
       "members_can_create_teams": true,
       "members_can_view_dependency_insights": true,
       "default_repository_branch": "main",
+      "members_can_create_public_pages": true,
+      "members_can_create_private_pages": true,
       "plan": {
         "name": "free",
         "space": 976562499,
@@ -1123,8 +1123,6 @@
       "members_can_fork_private_repositories": false,
       "web_commit_signoff_required": false,
       "deploy_keys_enabled_for_repositories": false,
-      "members_can_create_public_pages": true,
-      "members_can_create_private_pages": true,
       "members_can_delete_repositories": true,
       "members_can_change_repo_visibility": true,
       "members_can_invite_outside_collaborators": true,
@@ -1134,6 +1132,8 @@
       "members_can_create_teams": true,
       "members_can_view_dependency_insights": true,
       "default_repository_branch": "main",
+      "members_can_create_public_pages": true,
+      "members_can_create_private_pages": true,
       "plan": {
         "name": "free",
         "space": 976562499,
@@ -1232,7 +1232,7 @@
       "following": 0,
       "html_url": "https://github.com/MappingSystem",
       "created_at": "2018-02-13T10:49:15Z",
-      "updated_at": "2025-06-15T11:38:33Z",
+      "updated_at": "2025-07-15T11:44:36Z",
       "archived_at": null,
       "type": "Organization",
       "total_private_repos": 15,
@@ -1252,8 +1252,6 @@
       "members_can_fork_private_repositories": false,
       "web_commit_signoff_required": false,
       "deploy_keys_enabled_for_repositories": false,
-      "members_can_create_public_pages": true,
-      "members_can_create_private_pages": false,
       "members_can_delete_repositories": false,
       "members_can_change_repo_visibility": false,
       "members_can_invite_outside_collaborators": true,
@@ -1263,6 +1261,8 @@
       "members_can_create_teams": false,
       "members_can_view_dependency_insights": true,
       "default_repository_branch": "Chetabahana",
+      "members_can_create_public_pages": true,
+      "members_can_create_private_pages": false,
       "plan": {
         "name": "free",
         "space": 976562499,
@@ -1381,8 +1381,6 @@
       "members_can_fork_private_repositories": false,
       "web_commit_signoff_required": false,
       "deploy_keys_enabled_for_repositories": false,
-      "members_can_create_public_pages": true,
-      "members_can_create_private_pages": true,
       "members_can_delete_repositories": true,
       "members_can_change_repo_visibility": true,
       "members_can_invite_outside_collaborators": true,
@@ -1392,6 +1390,8 @@
       "members_can_create_teams": true,
       "members_can_view_dependency_insights": true,
       "default_repository_branch": "main",
+      "members_can_create_public_pages": true,
+      "members_can_create_private_pages": true,
       "plan": {
         "name": "free",
         "space": 976562499,
@@ -1510,8 +1510,6 @@
       "members_can_fork_private_repositories": false,
       "web_commit_signoff_required": false,
       "deploy_keys_enabled_for_repositories": false,
-      "members_can_create_public_pages": true,
-      "members_can_create_private_pages": true,
       "members_can_delete_repositories": true,
       "members_can_change_repo_visibility": true,
       "members_can_invite_outside_collaborators": true,
@@ -1521,6 +1519,8 @@
       "members_can_create_teams": true,
       "members_can_view_dependency_insights": true,
       "default_repository_branch": "main",
+      "members_can_create_public_pages": true,
+      "members_can_create_private_pages": true,
       "plan": {
         "name": "free",
         "space": 976562499,
@@ -1639,8 +1639,6 @@
       "members_can_fork_private_repositories": false,
       "web_commit_signoff_required": false,
       "deploy_keys_enabled_for_repositories": false,
-      "members_can_create_public_pages": true,
-      "members_can_create_private_pages": true,
       "members_can_delete_repositories": true,
       "members_can_change_repo_visibility": true,
       "members_can_invite_outside_collaborators": true,
@@ -1650,6 +1648,8 @@
       "members_can_create_teams": true,
       "members_can_view_dependency_insights": true,
       "default_repository_branch": "main",
+      "members_can_create_public_pages": true,
+      "members_can_create_private_pages": true,
       "plan": {
         "name": "free",
         "space": 976562499,
@@ -1768,8 +1768,6 @@
       "members_can_fork_private_repositories": false,
       "web_commit_signoff_required": false,
       "deploy_keys_enabled_for_repositories": false,
-      "members_can_create_public_pages": true,
-      "members_can_create_private_pages": true,
       "members_can_delete_repositories": true,
       "members_can_change_repo_visibility": true,
       "members_can_invite_outside_collaborators": true,
@@ -1779,6 +1777,8 @@
       "members_can_create_teams": true,
       "members_can_view_dependency_insights": true,
       "default_repository_branch": "main",
+      "members_can_create_public_pages": true,
+      "members_can_create_private_pages": true,
       "plan": {
         "name": "free",
         "space": 976562499,
@@ -1897,8 +1897,6 @@
       "members_can_fork_private_repositories": false,
       "web_commit_signoff_required": false,
       "deploy_keys_enabled_for_repositories": false,
-      "members_can_create_public_pages": true,
-      "members_can_create_private_pages": true,
       "members_can_delete_repositories": true,
       "members_can_change_repo_visibility": true,
       "members_can_invite_outside_collaborators": true,
@@ -1908,6 +1906,8 @@
       "members_can_create_teams": true,
       "members_can_view_dependency_insights": true,
       "default_repository_branch": "main",
+      "members_can_create_public_pages": true,
+      "members_can_create_private_pages": true,
       "plan": {
         "name": "free",
         "space": 976562499,
@@ -2026,8 +2026,6 @@
       "members_can_fork_private_repositories": false,
       "web_commit_signoff_required": false,
       "deploy_keys_enabled_for_repositories": false,
-      "members_can_create_public_pages": true,
-      "members_can_create_private_pages": true,
       "members_can_delete_repositories": true,
       "members_can_change_repo_visibility": true,
       "members_can_invite_outside_collaborators": true,
@@ -2037,6 +2035,8 @@
       "members_can_create_teams": true,
       "members_can_view_dependency_insights": true,
       "default_repository_branch": "eQ19",
+      "members_can_create_public_pages": true,
+      "members_can_create_private_pages": true,
       "plan": {
         "name": "free",
         "space": 976562499,
