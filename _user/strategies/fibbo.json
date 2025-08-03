@@ -11,23 +11,23 @@
       "max_open_trades": 8
     },
     "buy": {
-      "buy_additional_indicator": "DEMA, STOCHRSI",
+      "buy_additional_indicator": "ATR, FIBBO",
       "buy_fast_dema": "13",
-      "buy_fib_level": "0.786",
-      "buy_rsi": 87,
-      "buy_slow_ema": "89",
-      "buy_stoch_osc": 51,
+      "buy_fib_level": "0.236",
+      "buy_rsi": 106,
+      "buy_slow_ema": "34",
+      "buy_stoch_osc": 86,
       "buy_swing_period": 4,
-      "period": 5,
+      "period": 4,
       "smoothD": 5,
-      "smoothK": 12
+      "smoothK": 6
     },
     "sell": {
       "sell_additional_indicator": "ATR",
       "sell_fib_level": "0.236",
-      "sell_rsi": 356,
-      "sell_rsi_threshold": 2,
-      "sell_stoch_osc": 31
+      "sell_rsi": 374,
+      "sell_rsi_threshold": 4,
+      "sell_stoch_osc": 73
     },
     "protection": {
       "cooldown_lookback": 94,
@@ -41,15 +41,15 @@
       "use_stop_protection": true
     },
     "roi": {
-      "0": 0.301,
-      "79": 0.08,
-      "252": 0.034,
-      "600": 0
+      "0": 0.291,
+      "73": 0.052,
+      "227": 0.027,
+      "585": 0
     },
     "stoploss": {
-      "stoploss": -0.266
+      "stoploss": -0.343
     }
   },
   "ft_stratparam_v": 1,
-  "export_time": "2025-08-03 01:29:38.222872+00:00"
+  "export_time": "2025-08-03 15:25:42.381832+00:00"
 }
