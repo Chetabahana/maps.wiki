@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.freqtrade.io/schema.json",
   "dry_run": true,
-  "fee": 0.003322,
+  "fee": 0.003733,
   "max_open_trades": -1,
   "trading_mode": "spot",
   "stake_currency": "IDR",
@@ -39,11 +39,6 @@
     "stoploss_on_exchange": false,
     "stoploss_on_exchange_interval": 60
   },
-  "pairlists": [
-    {
-      "method": "StaticPairList"
-    }
-  ],
   "edge": {
     "enabled": false,
     "process_throttle_secs": 604800,
@@ -131,6 +126,7 @@
   "db_url": "sqlite:///tradesv3.sqlite",
   "add_config_files": [
     "config_examples/config_freqai.example.json",
+    "config_examples/config_pairlist.example.json",
     "config_examples/config_hyperopt.example.json",
     "config_examples/config_exchange.example.json"
   ]
