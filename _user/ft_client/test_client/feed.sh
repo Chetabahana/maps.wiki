@@ -4,8 +4,9 @@
 # Ref: https://www.freqtrade.io/
 # Ref: https://strat.ninja/ranking.php
 #
-hr='------------------------------------------------------------------------------------'
+hr='----------------------------------------------------------------------------------'
 FEE=0.003322
+TIMEFRAMES='15m 1h'
 [[ -z "${SCORE+x}" ]] && SCORE=100
 STRATEGY=user_data/strategies/fibbo.json
 HYPEROPT_PARAM=user_data/strategies/hyperopt_params.json
@@ -13,8 +14,8 @@ CONFIG=user_data/config_examples/config_full.example.json
 EDGEFILE=user_data/config_examples/config_edge.example.json
 PAIRFILE=user_data/config_examples/config_pairlist.example.json
 HYPERFILE=user_data/config_examples/config_hyperopt.example.json
+EXCHANGE_FILE=user_data/config_examples/config_exchange.example.json
 HYPERPY=venv/lib/python3.11/site-packages/freqtrade/optimize/hyperopt_tools.py
-jq '.pairlists = [{"method": "StaticPairList"}]' $PAIRFILE > tmp.json && mv tmp.json $PAIRFILE
 
 # Define the backtesting duration (in days)
 BACKTESTING_DURATION=1  # In months. Adjust as per your strategy
@@ -38,10 +39,11 @@ TB="$BACKTESTING_START-$TODAY"
 # Print the timeranges
 echo "Download Timerange: $TD"
 echo "Backtesting Timerange: $TB"
+cat $CONFIG > user_data/config.json
 
-#echo -e "\n$hr\nTEST ENVIRONMENT\n$hr"
+# ENVIRONMENT
 export PATH="venv/bin:$PATH"
-#printenv
+export PYTHONPATH="user_data/strategies:$PYTHONPATH"
 
 hyperopt() {
 
@@ -98,7 +100,8 @@ hyperopt() {
     freqtrade hyperopt --timerange ${start_date}-${end_date} --hyperopt-loss ${HYPEROPT:-$loss} -j 4 \
       --spaces ${spaces} --ignore-missing-spaces --epochs ${epochs} --fee=$FEE \
       ${enable_protections} --analyze-per-epoch --random-state ${id} \
-      --logfile /dev/null > /dev/null 2>&1 #--print-json
+      --logfile /dev/null > /dev/null 2>&1 
+      #--print-json
     freqtrade hyperopt-list
 
     echo -e "\n$hr\nRERUN BACKTEST\n$hr"
@@ -263,7 +266,7 @@ calculate_score() {
 
 }
 
-if [[ "$1" == "listing" ]]; then
+if [[ "$1" != "hyperopt" ]]; then
 
   echo -e "\n$hr\nLIST EXCHANGES\n$hr"
   freqtrade list-exchanges --help
@@ -282,13 +285,78 @@ if [[ "$1" == "listing" ]]; then
   freqtrade test-pairlist --help
   #freqtrade test-pairlist --one-column --print-json
 
-else
-#elif [[ "${RERUN_RUNNER}" != "true" ]]; then
-
   if [[ "$GITHUB_JOB" == "lexering" ]]; then
     echo -e "\n$hr\nTEST CCXT\n$hr"
     python user_data/ft_client/test_client/test_client.py
+
+    echo -e "\n$hr\nAI MODELS\n$hr"
+    freqtrade list-freqaimodels --help
+    #freqtrade list-freqaimodels
+
+    echo -e "\n$hr\nAI TRADES\n$hr"
+    freqtrade trade --help
+
+    echo "Starting freqtrade trade..."
+    nohup freqtrade trade --dry-run --fee=$FEE > freqtrade.log 2>&1 &
+    echo $! > freqtrade_pid.txt
+
+    # Open descriptor to log stream
+    exec 3< <(tail -f freqtrade.log)
+
+    inside_pairs_block=false
+    full_pairs_line=""
+
+    while read -r LOGLINE <&3; do
+      echo "$LOGLINE"
+
+      # Detect the start of pair whitelist
+      if [[ "$LOGLINE" == *"Whitelist with"* && "$LOGLINE" == *"pairs:"* ]]; then
+        inside_pairs_block=true
+        full_pairs_line="$LOGLINE"
+        # Check if closing bracket already present
+        if [[ "$LOGLINE" == *"]" ]]; then
+          inside_pairs_block=false
+        fi
+        continue
+      fi
+
+      # Collect remaining lines if pair list is split
+      if $inside_pairs_block; then
+        full_pairs_line+="$LOGLINE"
+        if [[ "$LOGLINE" == *"]" ]]; then
+          inside_pairs_block=false
+        fi
+      fi
+
+      # Stop if Freqtrade has entered RUNNING state
+      if [[ "$LOGLINE" == *"state='RUNNING'"* ]]; then
+        echo "Stopping freqtrade trade..."
+        PID=$(cat freqtrade_pid.txt)
+        kill -SIGTERM $PID
+        echo "freqtrade trade stopped."
+        break
+      fi
+    done
+
+    # Extract the JSON from the full_pairs_line
+    pairs=$(echo "$full_pairs_line" | sed -n "s/.*pairs: \(\[.*\]\).*/\1/p" | tr -d '\n' | sed "s/'/\"/g")
+
+    # Validate and update config
+    if [[ -z "$pairs" ]]; then
+      echo "❌ No pairs found in the log. Last line was:"
+      echo "$full_pairs_line"
+    else
+      jq --argjson pairs "$pairs" '.exchange.pair_whitelist = $pairs' "$EXCHANGE_FILE" > config.tmp && mv config.tmp "$EXCHANGE_FILE"
+      echo "✅ Updated pair whitelist in $EXCHANGE_FILE"
+      gh variable set PAIRS --body "$pairs"
+    fi
+
+    echo -e "\n$hr\nDOWNLOAD PAIRS\n$hr"
+    freqtrade download-data --help
+    freqtrade download-data --timeframes $TIMEFRAMES --timerange="$(date -u -d "3 months ago" +%Y%m%d)-$(date -u +%Y%m%d)" --verbose
   fi
+
+else
 
   echo -e "\n$hr\nSTRATEGIES\n$hr"
   freqtrade list-strategies --help
@@ -302,8 +370,10 @@ else
 
   #echo -e "\n$hr\nSHOW EDGE\n$hr"
   #freqtrade edge --help
+  pairs=$(gh variable get PAIRS)
   #jq --slurpfile new_edge $EDGEFILE '.edge = $new_edge[0].edge' $CONFIG > config.json
-  #freqtrade edge --fee=$FEE
+  jq '.pairlists = [{"method": "StaticPairList"}]' $PAIRFILE > tmp.json && mv tmp.json $PAIRFILE
+  jq --argjson pairs "$pairs" '.exchange.pair_whitelist = $pairs' "$EXCHANGE_FILE" > config.tmp && mv config.tmp "$EXCHANGE_FILE"
 
   if [[ "$SCORE" == "100" ]]; then
     echo -e "\n$hr\nRUN BACKTEST\n$hr"
@@ -342,33 +412,8 @@ else
   #freqtrade lookahead-analysis
   #freqtrade recursive-analysis
   #freqtrade backtesting-analysis --timerange="$TB" --indicator-list all
-  jq --slurpfile new_pairlists $PAIRFILE '.pairlists = $new_pairlists[0].pairlists' $CONFIG > config.json
+  #jq --slurpfile new_pairlists $PAIRFILE '.pairlists = $new_pairlists[0].pairlists' $CONFIG > config.json
   
-  echo -e "\n$hr\nAI MODELS\n$hr"
-  freqtrade list-freqaimodels --help
-  #freqtrade list-freqaimodels
-
-#else
-
-  echo -e "\n$hr\nAI TRADES\n$hr"
-  freqtrade trade --help
-
-  echo "Starting freqtrade trade..."
-  #freqtrade trade --freqaimodel LightGBMRegressor
-  nohup freqtrade trade --dry-run --fee=$FEE > freqtrade.log 2>&1 &
-  echo $! > freqtrade_pid.txt
-  tail -f freqtrade.log | while read LOGLINE
-  do
-    echo "$LOGLINE"
-    if [[ "${LOGLINE}" == *"state='RUNNING'"* ]]; then
-      echo "Stopping freqtrade trade..."
-      PID=$(cat freqtrade_pid.txt)
-      kill -SIGTERM $PID
-      echo "freqtrade trade stopped."
-      break
-    fi
-  done  
-
   #echo -e "\n$hr\nPLOT DATAFRAME\n$hr"
   #freqtrade plot-dataframe
   #freqtrade plot-profit --timerange="$TB"

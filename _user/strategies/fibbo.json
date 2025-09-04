@@ -3,53 +3,53 @@
   "params": {
     "trailing": {
       "trailing_stop": true,
-      "trailing_stop_positive": 0.329,
-      "trailing_stop_positive_offset": 0.428,
-      "trailing_only_offset_is_reached": true
+      "trailing_stop_positive": 0.263,
+      "trailing_stop_positive_offset": 0.361,
+      "trailing_only_offset_is_reached": false
     },
     "max_open_trades": {
-      "max_open_trades": 8
+      "max_open_trades": 1.7976931348623157e+308
     },
     "buy": {
-      "buy_additional_indicator": "ATR, TTM",
-      "buy_fast_dema": "5",
-      "buy_fib_level": "0.382",
-      "buy_rsi": 168,
-      "buy_slow_ema": "34",
-      "buy_stoch_osc": 70,
-      "buy_swing_period": 0,
-      "period": 0,
-      "smoothD": 1,
-      "smoothK": 8
+      "buy_additional_indicator": "NONE",
+      "buy_fast_dema": "13",
+      "buy_fib_level": "0.236",
+      "buy_rsi": 16,
+      "buy_slow_ema": "55",
+      "buy_stoch_osc": 4,
+      "buy_swing_period": 221,
+      "period": 5,
+      "smoothD": 19,
+      "smoothK": 3
     },
     "sell": {
-      "sell_additional_indicator": "STOCHRSI",
+      "sell_additional_indicator": "FIBBO, MACD",
       "sell_fib_level": "0.786",
-      "sell_rsi": 340,
-      "sell_rsi_threshold": 6,
-      "sell_stoch_osc": 7
+      "sell_rsi": 53,
+      "sell_rsi_threshold": 9,
+      "sell_stoch_osc": 73
     },
     "protection": {
-      "cooldown_lookback": 94,
-      "lookback_period_candles": 1,
-      "low_profit_trade_limit": 31,
-      "max_drawdown_trade_limit": 18,
-      "stop_duration_candles": 6,
-      "trade_limit": 1,
+      "cooldown_lookback": 11,
+      "lookback_period_candles": 90,
+      "low_profit_trade_limit": 0,
+      "max_drawdown_trade_limit": 88,
+      "stop_duration_candles": 3,
+      "trade_limit": 49,
       "use_low_profit": false,
       "use_max_drawdown_protection": true,
-      "use_stop_protection": true
+      "use_stop_protection": false
     },
     "roi": {
-      "0": 0.153,
-      "71": 0.069,
-      "233": 0.035,
-      "420": 0
+      "0": 0.095,
+      "95": 0.037,
+      "161": 0.019,
+      "512": 0
     },
     "stoploss": {
-      "stoploss": -0.341
+      "stoploss": -0.148
     }
   },
   "ft_stratparam_v": 1,
-  "export_time": "2025-08-05 21:55:49.449403+00:00"
+  "export_time": "2025-09-04 03:40:36.993116+00:00"
 }
